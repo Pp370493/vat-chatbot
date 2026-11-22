@@ -58,14 +58,14 @@
     "ทะเบียนบ้านอยู่เชียงใหม่ แต่เปิดร้านอยู่นนทบุรี ต้องไปยื่น ภ.พ.01 ที่สรรพากรจังหวัดไหน?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_04"
    ],
    "amends_article": "57:ข้อ 4",
    "merge_coverage": 0.341,
-   "status_note": "ฉบับ 165 ข้อ 1 เพียงเพิ่ม (3) ของข้อ 4 ไม่ได้ยกเลิกวรรคหนึ่ง ข้อความ (1)-(2) ของฉบับ 139 ยังอยู่ในฉบับรวม 57 ข้อ 4 (ตรวจแล้ว: ข้อความใหม่ของ 139 ปรากฏครบในข้อ 4 ฉบับรวม)",
+   "status_note": "ฉบับ 165 ข้อ 1 เพียงเพิ่ม (3) ของข้อ 4 ไม่ได้ยกเลิกวรรคหนึ่ง ข้อความ (1)-(2) ของฉบับ 139 ยังอยู่ในฉบับรวม 57 ข้อ 4 (ตรวจแล้ว: ข้อความใหม่ของ 139 ปรากฏครบในข้อ 4 ฉบับรวม) | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก",
    "merge_coverage_recheck": 1.0,
    "statute_refs": [
     {
@@ -230,13 +230,14 @@
     "ใครเป็นผู้ลงนามในประกาศฉบับที่ 139"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": true,
    "amends": [],
    "amends_article": null,
    "merge_coverage": null,
    "statute_refs": [],
-   "statute_chunk_ids": []
+   "statute_chunk_ids": [],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "139",
@@ -1862,7 +1863,7 @@
     "ทะเบียนบ้านอยู่เชียงใหม่ แต่เปิดร้านอยู่นนทบุรี ต้องไปยื่น ภ.พ.01 ที่สรรพากรจังหวัดไหน?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_04"
@@ -1884,7 +1885,8 @@
    ],
    "statute_chunk_ids": [
     "RC_S85"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "165",
@@ -1969,7 +1971,7 @@
     "เจ้าของร้านไม่ว่างไปเอง จะมอบอำนาจให้พนักงานไปยื่นแทน ต้องใช้เอกสารอะไร ปิดอากรแสตมป์กี่บาท?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_05_A"
@@ -1984,7 +1986,7 @@
      "(2) → ฉบับ 215 ข้อ 1"
     ]
    },
-   "status_note": "ยังมีผลบางส่วน: ส่วนที่ระบุถูกแทนที่แล้ว",
+   "status_note": "ยังมีผลบางส่วน: ส่วนที่ระบุถูกแทนที่แล้ว | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก",
    "statute_refs": [
     {
      "statute_chunk": "RC_S85",
@@ -2096,7 +2098,7 @@
     "กรรมการผู้มีอำนาจลงนามของบริษัทเป็นคนต่างชาติ ต้องใช้พาสปอร์ตและใบอนุญาตทำงานตัวจริงไหม?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_05_B"
@@ -2166,7 +2168,8 @@
     "RC_S82_1",
     "RC_S85_2",
     "RC_S85_3"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "165",
@@ -2249,7 +2252,7 @@
     "ขายของออนไลน์อยู่คอนโด ยื่นผ่านเน็ต ยังต้องไปขอนิติคอนโดออกหนังสือรับรองให้อยู่ไหม?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_05_C"
@@ -2264,7 +2267,7 @@
      "(5)(ก) → ฉบับ 215 ข้อ 2"
     ]
    },
-   "status_note": "ยังมีผลบางส่วน: ส่วนที่ระบุถูกแทนที่แล้ว",
+   "status_note": "ยังมีผลบางส่วน: ส่วนที่ระบุถูกแทนที่แล้ว | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก",
    "statute_refs": [],
    "statute_chunk_ids": []
   },
@@ -2414,7 +2417,7 @@
     "ใครเป็นผู้ลงนามในประกาศฉบับที่ 165"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": true,
    "amends": [],
    "amends_article": null,
@@ -2426,7 +2429,8 @@
     "old": "ข้อ 4: ประกาศนี้ให้ใช้บังคับตั้งแต่วันที่ 1 มกราคม พ.ศ. 2550 เป็นต้นไป และผู้ลงนาม (นายศานิต ร่างน้อย อธิบดีกรมสรรพากร)",
     "new": "ข้อ 4: ประกาศนี้ให้ใช้บังคับตั้งแต่วันที่ที่ลงในประกาศนี้ (ประกาศ ณ วันที่ 16 สิงหาคม พ.ศ. 2549) เป็นต้นไป และผู้ลงนาม (นายศิโรตม์ สวัสดิ์พาณิชย์ อธิบดีกรมสรรพากร)",
     "basis": "ตัวบทข้อ 4: ให้ใช้บังคับตั้งแต่วันที่ที่ลงในประกาศนี้ ประกาศ ณ วันที่ 16 สิงหาคม พ.ศ. 2549 ผู้ลงนาม นายศิโรตม์ สวัสดิ์พาณิชย์"
-   }
+   },
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "165",
@@ -2815,7 +2819,7 @@
     "ไม่นำส่งเอกสารหลักฐานสรรพากรจะออกใบทะเบียนให้ไหม"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT159_ART_06"
@@ -2837,7 +2841,8 @@
    ],
    "statute_chunk_ids": [
     "RC_S85"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "214",
@@ -2894,7 +2899,7 @@
     "สามารถใช้แบบ ภ.พ.01 ที่มีเลขที่อ้างอิงแทนใบ ภ.พ.20 ก่อนได้ไหม"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT159_ART_08"
@@ -2928,7 +2933,8 @@
    "statute_chunk_ids": [
     "RC_S77_1_A",
     "RC_S85"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "214",
@@ -3078,13 +3084,14 @@
     "ใครเป็นผู้ลงนามในประกาศฉบับที่ 214"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": true,
    "amends": [],
    "amends_article": null,
    "merge_coverage": null,
    "statute_refs": [],
-   "statute_chunk_ids": []
+   "statute_chunk_ids": [],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "214",
@@ -3169,7 +3176,7 @@
     "เจ้าของร้านไม่ว่างไปเอง จะมอบอำนาจให้พนักงานไปยื่นแทน ต้องใช้เอกสารอะไร ปิดอากรแสตมป์กี่บาท?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_05_A"
@@ -3191,7 +3198,8 @@
    ],
    "statute_chunk_ids": [
     "RC_S77_1_A"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "215",
@@ -3275,7 +3283,7 @@
     "ขายของออนไลน์อยู่คอนโด ยื่นผ่านเน็ต ยังต้องไปขอนิติคอนโดออกหนังสือรับรองให้อยู่ไหม?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_05_C"
@@ -3297,7 +3305,8 @@
    ],
    "statute_chunk_ids": [
     "RC_S85"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "215",
@@ -3341,13 +3350,14 @@
     "ใครเป็นผู้ลงนามในประกาศฉบับที่ 215"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": true,
    "amends": [],
    "amends_article": null,
    "merge_coverage": null,
    "statute_refs": [],
-   "statute_chunk_ids": []
+   "statute_chunk_ids": [],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "215",
@@ -4389,7 +4399,7 @@
     "อยู่คอนโดขายของใน Shopee ยื่นจดภาษีมูลค่าเพิ่มผ่านเว็บสรรพากรตรงไหน?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_04_1"
@@ -4418,7 +4428,8 @@
      "node": "VAT159",
      "phrase": "ตามประกาศอธิบดีกรมสรรพากร เกี่ยวกับภาษีมูลค่าเพิ่ม (ฉบับที่ 159)"
     }
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "245",
@@ -4496,7 +4507,7 @@
     "กรณีผู้มีอำนาจตามข้อ 9 ป่วยหรือติดภารกิจ กฎหมายให้อำนาจใครเซ็นปฏิบัติราชการแทนได้บ้าง?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_09"
@@ -4518,7 +4529,8 @@
    ],
    "statute_chunk_ids": [
     "RC_S2"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "245",
@@ -4562,13 +4574,14 @@
     "ใครเป็นผู้ลงนามในประกาศฉบับที่ 245"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": true,
    "amends": [],
    "amends_article": null,
    "merge_coverage": null,
    "statute_refs": [],
-   "statute_chunk_ids": []
+   "statute_chunk_ids": [],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "245",
@@ -4646,7 +4659,7 @@
     "อยู่คอนโดขายของใน Shopee ยื่นจดภาษีมูลค่าเพิ่มผ่านเว็บสรรพากรตรงไหน?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT159_ART_01"
@@ -4668,7 +4681,8 @@
    ],
    "statute_chunk_ids": [
     "RC_S85"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "246",
@@ -4753,7 +4767,7 @@
     "เจ้าของร้านไม่ว่างไปเอง จะมอบอำนาจให้พนักงานไปยื่นแทน ต้องใช้เอกสารอะไร ปิดอากรแสตมป์กี่บาท?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT159_ART_05_A"
@@ -4787,7 +4801,8 @@
    "statute_chunk_ids": [
     "RC_S77_1_A",
     "RC_S85"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "246",
@@ -4867,7 +4882,7 @@
     "กรรมการผู้มีอำนาจลงนามของบริษัทเป็นคนต่างชาติ ต้องใช้พาสปอร์ตและใบอนุญาตทำงานตัวจริงไหม?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT159_ART_05_B"
@@ -4937,7 +4952,8 @@
     "RC_S82_1",
     "RC_S85_2",
     "RC_S85_3"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "246",
@@ -4988,7 +5004,7 @@
     "ไม่ต้องขอนิติบุคคลอาคารชุดตามกฎหมายข้อไหน"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT159_ART_05_C"
@@ -4996,7 +5012,8 @@
    "amends_article": "159:ข้อ 5",
    "merge_coverage": 0.996,
    "statute_refs": [],
-   "statute_chunk_ids": []
+   "statute_chunk_ids": [],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "246",
@@ -5082,7 +5099,7 @@
     "ขายของออนไลน์อยู่คอนโด ยื่นผ่านเน็ต ยังต้องไปขอนิติคอนโดออกหนังสือรับรองให้อยู่ไหม?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT159_ART_05_1"
@@ -5116,7 +5133,8 @@
    "statute_chunk_ids": [
     "RC_S77_1_B",
     "RC_S85"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "246",
@@ -5189,7 +5207,7 @@
     "กดยินยอมในระบบ rd.go.th ไปแล้ว สรรพากรจะนำข้อมูลยอดขายบนแพลตฟอร์มไปตรวจย้อนหลังไหม?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT159_ART_06"
@@ -5211,7 +5229,8 @@
    ],
    "statute_chunk_ids": [
     "RC_S85"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "246",
@@ -5289,7 +5308,7 @@
     "กรณีผู้มีอำนาจตามข้อ 9 ป่วยหรือติดภารกิจ กฎหมายให้อำนาจใครเซ็นปฏิบัติราชการแทนได้บ้าง?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT159_ART_09"
@@ -5311,7 +5330,8 @@
    ],
    "statute_chunk_ids": [
     "RC_S2"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "246",
@@ -5355,13 +5375,14 @@
     "ใครเป็นผู้ลงนามในประกาศฉบับที่ 246"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": true,
    "amends": [],
    "amends_article": null,
    "merge_coverage": null,
    "statute_refs": [],
-   "statute_chunk_ids": []
+   "statute_chunk_ids": [],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "246",
@@ -7056,7 +7077,7 @@
     "ทะเบียนบ้านอยู่เชียงใหม่ แต่เปิดร้านอยู่นนทบุรี ต้องไปยื่น ภ.พ.01 ที่สรรพากรจังหวัดไหน?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_04"
@@ -7075,7 +7096,7 @@
      "วรรคหนึ่ง (1)-(2) → ฉบับ 139"
     ]
    },
-   "status_note": "ฉบับ 74 ข้อ 1 ใช้ข้อ 4 ใหม่ทั้งข้อ ต่อมา 139 แทนที่เฉพาะวรรคหนึ่ง (รวม (1)-(2)) วรรคสองและวรรคสามยังใช้อยู่ (ตรงกับฉบับรวม 57 ข้อ 4)",
+   "status_note": "ฉบับ 74 ข้อ 1 ใช้ข้อ 4 ใหม่ทั้งข้อ ต่อมา 139 แทนที่เฉพาะวรรคหนึ่ง (รวม (1)-(2)) วรรคสองและวรรคสามยังใช้อยู่ (ตรงกับฉบับรวม 57 ข้อ 4) | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก",
    "statute_refs": [
     {
      "statute_chunk": "RC_S85",
@@ -7553,7 +7574,7 @@
     "โดนสรรพากรปฏิเสธคำขอจด VAT เพราะสงสัยว่าเป็น \"นอมินี/ตัวแทนเชิด\" ต้องแก้ปัญหาอย่างไร?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_06"
@@ -7587,7 +7608,8 @@
    "statute_chunk_ids": [
     "RC_S85",
     "RC_S85_17"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "74",
@@ -7663,7 +7685,7 @@
     "ถ้าเปิดสาขาใหม่เพิ่มอีก 3 แห่ง สรรพากรจะออกใบ ภ.พ.20 หรือ ภ.พ.21 ให้สาขา?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_07"
@@ -7709,7 +7731,8 @@
     "RC_S82_16",
     "RC_S82_3",
     "RC_S85"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "74",
@@ -7777,7 +7800,7 @@
     "เปิดสาขาใหม่ วันที่มีผลเป็นผู้ประกอบการจดทะเบียนของสาขาเริ่มตั้งแต่วันไหน?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_08"
@@ -7811,7 +7834,8 @@
    "statute_chunk_ids": [
     "RC_S77_1_A",
     "RC_S85"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "74",
@@ -7975,7 +7999,7 @@
     "อธิบดีกรมสรรพากรมีอำนาจวินิจฉัยปัญหาในการจดทะเบียนภาษีมูลค่าเพิ่มตามข้อใด?"
    ],
    "role": "amendment",
-   "is_current": true,
+   "is_current": false,
    "is_boilerplate": false,
    "amends": [
     "VAT57_ART_10"
@@ -7997,7 +8021,8 @@
    ],
    "statute_chunk_ids": [
     "RC_S85"
-   ]
+   ],
+   "status_note": " | ฉบับแก้ไขนี้ถูกรวมเข้าประกาศหลักแล้ว (57/159/234) เก็บเป็นประวัติ ไม่ใช้เป็นคำตอบหลัก"
   },
   "official_announcement": {
    "number": "74",
