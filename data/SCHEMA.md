@@ -17,6 +17,8 @@
 | is_current | bool | ใช่ | `false` ถ้าถูกแก้ไขหรือยกเลิกแล้ว |
 | focus | string | ใช่ | `หลัก` หรือ `อ้างอิง` |
 | keywords | list[string] | ใช่ (อาจว่าง) | คำค้นเสริม |
+| amends | list[string] | ไม่บังคับ | id ของข้อที่ฉบับนี้แก้ไข/ยกเลิก (สำหรับประกาศ) |
+| superseded_by | string หรือ null | ไม่บังคับ | id ของข้อที่มาแทนที่ ถ้ามีต้องให้ `is_current` เป็น false |
 
 ## qa/*.jsonl — คู่คำถาม-คำตอบ 1 บรรทัดต่อ 1 คำถาม
 | ฟิลด์ | ชนิด | บังคับ | คำอธิบาย |
@@ -39,3 +41,10 @@
 3. `text` ห้ามมีบรรทัดอ้างอิง
 4. `manifest.json` ตรงกับไฟล์จริงทุกไฟล์
 5. คู่คำถามที่ `reviewed: false` ไม่ถูกนับเป็นคำตอบจริง
+6. `amends` และ `superseded_by` ต้องอ้างถึง id ที่มีอยู่จริง และ `superseded_by` ที่ไม่เป็น null ต้องทำให้ `is_current` เป็น false
+
+## ฐานเวกเตอร์ (ที่ตัดสินใจแล้ว: Vector DB)
+- เก็บในโฟลเดอร์ `data/vectordb/` สร้างโดยสคริปต์เท่านั้น ไม่ commit (ระบุใน .gitignore)
+- collection `statute` (ทุกชิ้นที่ `is_current` จริงและฉบับที่ถูกแทนที่แยกด้วย metadata) และ `qa` (เฉพาะ `reviewed: true`)
+- ข้อความที่ฝังใช้ prefix `passage: ` และคำถามใช้ `query: ` ตามโมเดล e5
+- metadata ต่อชิ้น: id, kind, section, is_current, focus, source

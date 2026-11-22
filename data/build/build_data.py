@@ -53,6 +53,14 @@ def validate(data=DATA):
             errors.append(f'{f}:{n} ({r.get("id")}) text มีบรรทัดอ้างอิง ให้ย้ายไป notes')
         if r.get('kind') not in ('statute', 'announcement'): errors.append(f'{f}:{n} kind ต้องเป็น statute หรือ announcement')
         if r.get('focus') not in ('หลัก', 'อ้างอิง'): errors.append(f'{f}:{n} focus ต้องเป็น หลัก หรือ อ้างอิง')
+    for n, r, f in statute:
+        for key in ('amends',):
+            for ref in r.get(key) or []:
+                if ref not in statute_ids: errors.append(f'{f}:{n} ({r.get("id")}) {key} อ้าง {ref} ที่ไม่มีในข้อมูล')
+        sb = r.get('superseded_by')
+        if sb is not None:
+            if sb not in statute_ids: errors.append(f'{f}:{n} ({r.get("id")}) superseded_by อ้าง {sb} ที่ไม่มีในข้อมูล')
+            if r.get('is_current') is not False: errors.append(f'{f}:{n} ({r.get("id")}) มี superseded_by แต่ is_current ไม่ใช่ false')
     for n, r, f in qa:
         for ref in r.get('refs') or []:
             if ref not in statute_ids: errors.append(f'{f}:{n} ({r.get("id")}) refs อ้าง {ref} ที่ไม่มีในตัวบท')
