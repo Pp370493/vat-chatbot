@@ -1,0 +1,91 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VAT GraphRAG (ฉบับทดลอง)</title>
+<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#656d76;--line:#d0d7de;--panel:#f6f8fa;--accent:#0969da;--warn:#9a6700;--hop0:#d1242f}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--panel:#161b22;--accent:#4493f8;--warn:#d29922}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Sarabun","Noto Sans Thai",sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:12px 16px;border-bottom:1px solid var(--line)}h1{font-size:1.15rem;margin:0}
+.notice{font-size:.82rem;color:var(--warn);margin-top:4px}
+nav{display:flex;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--line)}
+nav button{font:inherit;border:0;background:none;color:var(--muted);padding:8px 12px;cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--fg);border-color:var(--accent)}
+main{padding:14px 16px;max-width:1100px;margin:0 auto}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:12px;background:var(--panel)}
+textarea{width:100%;min-height:64px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);resize:vertical}
+button.go{font:inherit;padding:8px 18px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:.85rem;background:var(--bg)}
+.chip.s{border-color:var(--hop0);color:var(--hop0)}
+#path{height:300px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.pathtxt{font-size:.88rem;margin:6px 0;color:var(--muted)}
+.fact{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;background:var(--bg)}
+.fid{font-size:.8rem;color:var(--muted)}.srv{font-weight:600}.rel{color:var(--accent);margin:0 6px}
+.q{font-size:.88rem;color:var(--muted);margin-top:4px}.src{font-size:.78rem;color:var(--muted);margin-top:4px}
+.muted{color:var(--muted)}h2{font-size:1rem;margin:14px 0 6px}
+#all{height:70vh;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.hidden{display:none}.ex{cursor:pointer;color:var(--accent);margin-right:12px;font-size:.88rem}
+</style></head><body>
+<header><h1>VAT GraphRAG <span class="muted">(ฉบับทดลอง)</span></h1>
+<div class="notice">ข้อเท็จจริงทุกรายการสร้างโดยโมเดลและยังไม่ผ่านการตรวจของผู้เชี่ยวชาญ · ไม่ใช่คำแนะนำทางกฎหมาย · แสดงเฉพาะข้อเท็จจริงที่ค้นได้ ยังไม่เรียบเรียงคำตอบ · ครอบคลุมเพียงบางส่วนของตัวบท (ดูรายการด้านล่าง)</div></header>
+<nav><button id="t1" class="on">ถามตอบ</button><button id="t2">กราฟทั้งหมด</button></nav>
+<main>
+<section id="p1">
+ <div class="box"><b>คำถาม</b><textarea id="q" maxlength="500" placeholder="เช่น ไม่จดทะเบียนภาษีมูลค่าเพิ่มมีโทษอย่างไร"></textarea><button class="go" id="go">ถาม</button>
+  <div style="margin-top:8px"><span class="muted" style="font-size:.85rem">ตัวอย่าง:</span> <span class="ex">ไม่จดทะเบียนภาษีมูลค่าเพิ่มมีโทษอย่างไร</span><span class="ex">บุคคลธรรมดาต้องใช้เอกสารอะไรในการยื่นคำขอจดทะเบียน</span><span class="ex">ใครมีอำนาจออกใบทะเบียนภาษีมูลค่าเพิ่ม</span><span class="ex">ต้องยื่นแบบภาษีรายเดือนภายในวันที่เท่าไร</span></div></div>
+ <div id="res" class="hidden">
+  <h2>จุดเริ่มต้นที่จับได้จากคำถาม</h2><div class="chips" id="starts"></div>
+  <h2>เส้นทางบนกราฟ <span class="muted" style="font-weight:400;font-size:.85rem">(แดง = จุดเริ่มต้น เหลือง = ถัดไป 1 ขั้น เทา = ถัดไป 2 ขั้น)</span></h2><div id="path"></div><div class="pathtxt" id="pathtxt"></div>
+  <h2 id="fh">ข้อเท็จจริงที่ใช้</h2><div id="facts"></div>
+ </div>
+</section>
+<div class="box" style="margin-top:20px"><b>ตัวบทที่ข้อเท็จจริงชุดนี้ครอบคลุม</b> <span class="muted" id="covn"></span><div class="muted" id="cov" style="font-size:.88rem;margin-top:4px"></div></div>
+<section id="p2" class="hidden"><p class="muted" id="gstat"></p><div id="all"></div><div id="ent"></div></section>
+</main>
+<script>
+const DATA=__DATA__;
+__CORE__
+const C=GraphRAGCore(DATA);
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function wrap(s,n){const w=s.split(' ');let l='',o=[];for(const x of w){if((l+' '+x).length>n&&l){o.push(l);l=x}else l=l?l+' '+x:x}o.push(l);return o.join('\n')}
+const hasVis=typeof vis!=='undefined';
+{const src=[...new Set(DATA.facts.map(f=>f.source_label))];$('covn').textContent='('+src.length+' หน่วย จากทั้งหมด 98 หน่วยของตัวบทฉบับปัจจุบัน ข้อที่ไม่อยู่ในรายการนี้ยังตอบไม่ได้)';$('cov').textContent=src.join(' · ')}
+$('t1').onclick=()=>{$('t1').classList.add('on');$('t2').classList.remove('on');$('p1').classList.remove('hidden');$('p2').classList.add('hidden')};
+$('t2').onclick=()=>{$('t2').classList.add('on');$('t1').classList.remove('on');$('p2').classList.remove('hidden');$('p1').classList.add('hidden');loadAll()};
+function drawPath(d){
+  if(!hasVis){$('path').innerHTML='<p class="muted" style="padding:12px">โหลดไลบรารีกราฟไม่ได้ (ต้องต่ออินเทอร์เน็ต) ดูเส้นทางเป็นข้อความด้านล่าง</p>';return}
+  const col={0:'#d1242f',1:'#bf8700',2:'#8c959f'};
+  const nodes=d.reached.map(r=>({id:r.entity,label:wrap(r.entity,14),shape:'box',font:{size:12,color:'#fff'},color:col[r.hop]}));
+  const idx={};d.facts.forEach(f=>{for(let i=0;i+1<f.path.length;i++){idx[f.path[i]+'|'+f.path[i+1]]=1}});
+  const edges=Object.keys(idx).map(k=>{const [a,b]=k.split('|');return{from:a,to:b,arrows:'to',color:'#8c959f'}});
+  new vis.Network($('path'),{nodes:new vis.DataSet(nodes),edges:new vis.DataSet(edges)},{physics:{solver:'forceAtlas2Based',stabilization:{iterations:200}}});
+}
+function ask(){
+  const q=$('q').value.trim(); if(!q) return;
+  const d=C.ask(q);
+  $('res').classList.remove('hidden');
+  $('starts').innerHTML=d.start_entities.length?d.start_entities.map(s=>'<span class="chip s" title="'+esc(s.why)+'">'+esc(s.entity)+'</span>').join(''):'<span class="muted">จับเรื่องจากคำถามไม่ได้ ลองใช้คำเรียกอื่น เช่น เบี้ยปรับ ใบทะเบียน ยื่นแบบ</span>';
+  drawPath(d);
+  const paths=new Set(d.facts.filter(f=>f.path.length>1).map(f=>f.path.join(' → ')));
+  $('pathtxt').innerHTML=paths.size?'เส้นทางที่เดิน: '+[...paths].map(esc).join(' · '):'';
+  $('fh').textContent='ข้อเท็จจริงที่ใช้ ('+d.facts.length+' รายการ)';
+  $('facts').innerHTML=d.facts.map(f=>'<div class="fact"><div class="fid">'+esc(f.id)+' · ห่างจากจุดเริ่มต้น '+f.hop+' ขั้น · คะแนน '+f.score+(f.reviewed?'':' · ยังไม่ผ่านการตรวจ')+'</div>'+
+    '<div><span class="srv">'+esc(f.subject)+'</span><span class="rel">→ '+esc(f.relation)+' →</span><span class="srv">'+esc(f.object)+'</span></div>'+
+    '<div class="q">“'+esc(f.quote)+'”</div><div class="src">ที่มา: '+esc(f.source)+'</div></div>').join('');
+}
+$('go').onclick=ask;$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))ask()});
+document.querySelectorAll('.ex').forEach(el=>el.onclick=()=>{$('q').value=el.textContent;ask()});
+let allNet=null;
+function loadAll(){
+  if(allNet||!hasVis){if(!hasVis)$('gstat').textContent='โหลดไลบรารีกราฟไม่ได้ (ต้องต่ออินเทอร์เน็ต)';return}
+  const names=C.entities;
+  $('gstat').textContent='เอนทิตี '+names.length+' · เส้นเชื่อม '+DATA.edges.length+' · ข้อเท็จจริง '+DATA.facts.length+' (ผ่านการตรวจ 0) · คลิกโหนดเพื่อดูข้อเท็จจริงของเอนทิตีนั้น';
+  const nodes=names.map(n=>({id:n,label:wrap(n,14),shape:'dot',size:8+Math.min(30,C.byEntity[n].length*1.6),font:{size:12},color:'#0969da'}));
+  const edges=DATA.edges.map(e=>({from:e.a,to:e.b,value:e.facts.length,color:{color:'#8c959f',opacity:.6}}));
+  allNet=new vis.Network($('all'),{nodes:new vis.DataSet(nodes),edges:new vis.DataSet(edges)},{physics:{solver:'forceAtlas2Based',forceAtlas2Based:{gravitationalConstant:-90,springLength:140},stabilization:{iterations:300}}});
+  allNet.on('click',p=>{
+    if(!p.nodes.length) return; const n=p.nodes[0], ids=C.byEntity[n];
+    $('ent').innerHTML='<h2>'+esc(n)+' ('+ids.length+' ข้อเท็จจริง)</h2>'+ids.map(i=>DATA.facts.find(f=>f.id===i)).map(f=>'<div class="fact"><div><span class="srv">'+esc(f.subject)+'</span><span class="rel">→ '+esc(f.relation)+' →</span><span class="srv">'+esc(f.object)+'</span></div><div class="q">“'+esc(f.quote)+'”</div><div class="src">'+esc(f.id)+' · ที่มา: '+esc(f.source_label)+'</div></div>').join('');
+  });
+}
+</script></body></html>

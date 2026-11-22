@@ -21,7 +21,10 @@
 | `export_review.py` | ส่งออก Excel ให้ผู้เชี่ยวชาญตรวจ |
 | `tests/test_graphrag.py` | ทดสอบ |
 
-## วิธีรัน
+## วิธีเปิดแบบไม่ต้องติดตั้ง
+เปิดไฟล์ `graphrag_standalone.html` ด้วยเบราว์เซอร์ได้เลย (ฝังกราฟ ข้อเท็จจริง และตัวค้นไว้ในไฟล์ ไม่ใช้โมเดล e5 จึงจับเรื่องจากคำเรียกในคำถามเป็นหลัก) สร้างใหม่ด้วย `python graphrag/build_standalone.py` ต้องต่ออินเทอร์เน็ตเฉพาะการวาดกราฟ
+
+## วิธีรัน (เวอร์ชัน Python พร้อมโมเดล e5)
 ```bash
 pip install flask numpy onnxruntime==1.29.0 tokenizers
 python graphrag/verify_facts.py
