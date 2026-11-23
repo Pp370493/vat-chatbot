@@ -25,6 +25,14 @@ class T(unittest.TestCase):
         self.assertTrue(r['facts']); self.assertEqual(c.get('/').status_code, 200)
         g = c.get('/api/graph').get_json(); self.assertGreater(len(g['nodes']), 10)
 
+    def test_filing_facts_not_in_graph(self):
+        import json
+        g = json.load(open(os.path.join(os.path.dirname(HERE), 'graph.json'), encoding='utf-8'))
+        self.assertFalse([f['id'] for f in g['facts'] if f.get('topic') == 'filing'])
+        self.assertNotIn('RC_S83', {f['unit_id'] for f in g['facts']})
+        from query import GraphRAG
+        r = GraphRAG(use_vectors=False).ask('ไม่จดทะเบียนภาษีมูลค่าเพิ่มมีโทษอย่างไร')
+        self.assertTrue(r['in_scope']); self.assertNotIn('RC_S89_1', {f['unit_id'] for f in r['facts']})
     # ---- สโคป (ชุดพัฒนาที่ผู้เขียนสร้างเอง ดู tests/scope_cases.json)
     def _cases(self):
         import json; return json.load(open(os.path.join(HERE, 'scope_cases.json'), encoding='utf-8'))
@@ -41,11 +49,11 @@ class T(unittest.TestCase):
         import json, subprocess, shutil
         if not shutil.which('node'): self.skipTest('ไม่มี node')
         from query import GraphRAG
-        from entities import ENTITIES, CORE, PERIPHERAL_MIN, OTHER_TAX, QUERY_IGNORE_ALIASES, TOPICS, WEAK_SCORE, NOT_VAT_REG, VAT_MARK, SCOPE_ANCHORS
+        from entities import ENTITIES, CORE, PERIPHERAL_MIN, OTHER_TAX, QUERY_IGNORE_ALIASES, TOPICS, WEAK_SCORE, NOT_VAT_REG, VAT_MARK, SCOPE_ANCHORS, FILING_TERMS, PENALTY_SHARED
         C = self._cases(); qs = C['in_scope'] + C['out_of_scope']
         g = json.load(open(os.path.join(os.path.dirname(HERE), 'graph.json'), encoding='utf-8'))
         data = {'scope': {'core': sorted(CORE), 'peripheral_min': PERIPHERAL_MIN, 'other_tax': OTHER_TAX, 'ignore_aliases': QUERY_IGNORE_ALIASES, 'topics': TOPICS,
-                          'weak_score': WEAK_SCORE, 'not_vat_reg': NOT_VAT_REG, 'vat_mark': VAT_MARK, 'anchors': SCOPE_ANCHORS},
+                          'weak_score': WEAK_SCORE, 'not_vat_reg': NOT_VAT_REG, 'vat_mark': VAT_MARK, 'anchors': SCOPE_ANCHORS, 'filing_terms': FILING_TERMS, 'penalty_shared': sorted(PENALTY_SHARED)},
                 'entities': ENTITIES, 'facts': g['facts'], 'edges': g['edges']}
         js = ("const C=require(process.argv[1])(JSON.parse(require('fs').readFileSync(0,'utf8')));"
               "const qs=JSON.parse(process.argv[2]);console.log(JSON.stringify(qs.map(q=>C.scope(q)[0])))")

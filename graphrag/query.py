@@ -7,7 +7,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'core'))
 os.environ.setdefault('VAT_E5_DIR', os.path.join(ROOT, 'models', 'multilingual-e5-small-q8'))
-from entities import ENTITIES, CORE, PERIPHERAL_MIN, OTHER_TAX, QUERY_IGNORE_ALIASES, TOPICS, WEAK_SCORE, NOT_VAT_REG, VAT_MARK, SCOPE_ANCHORS
+from entities import ENTITIES, CORE, PERIPHERAL_MIN, OTHER_TAX, QUERY_IGNORE_ALIASES, TOPICS, WEAK_SCORE, NOT_VAT_REG, VAT_MARK, SCOPE_ANCHORS, FILING_TERMS, PENALTY_SHARED
 from verify_facts import norm
 
 class GraphRAG:
@@ -57,8 +57,11 @@ class GraphRAG:
         neg = [w for w in NOT_VAT_REG if norm(w) in t]
         if neg and not vat: return False, 'เป็นการจดทะเบียนอย่างอื่น (' + neg[0] + ') ไม่ใช่ภาษีมูลค่าเพิ่ม'
         if other and not vat and not core: return False, 'คำถามเกี่ยวกับเรื่องอื่น (' + other[0] + ') ไม่ใช่การจดทะเบียนภาษีมูลค่าเพิ่ม'
-        if core: return True, 'พบหัวข้อการจดทะเบียนในคำถาม: ' + ', '.join(core[:3])
+        filing = [w for w in FILING_TERMS if norm(w) in t]
         anchors = [w for w in SCOPE_ANCHORS if norm(w) in t]
+        reg_core = [n for n in core if n not in PENALTY_SHARED]
+        if filing and not reg_core and not anchors: return False, 'การยื่นแบบแสดงรายการภาษีและการชำระภาษีรายเดือนอยู่นอกสโคป (ระบบตอบเฉพาะการจดทะเบียน)'
+        if core: return True, 'พบหัวข้อการจดทะเบียนในคำถาม: ' + ', '.join(core[:3])
         if anchors: return True, 'พบคำที่เกี่ยวกับการจดทะเบียน: ' + anchors[0]
         if len(peri) >= PERIPHERAL_MIN: return True, 'พบหลายหัวข้อที่เกี่ยวข้อง: ' + ', '.join(peri[:3])
         return False, 'ไม่พบหัวข้อการจดทะเบียนภาษีมูลค่าเพิ่มในคำถาม'

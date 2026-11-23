@@ -14,6 +14,7 @@ def entity_hits(text):
 def build():
     facts, errs = verify()
     if errs: raise SystemExit('ข้อเท็จจริงไม่ผ่านการตรวจ:\n' + '\n'.join(errs[:10]))
+    facts = [f for f in facts if f.get('topic') != 'filing']      # การยื่นแบบ/ชำระภาษี = นอกสโคป ไม่เข้ากราฟ
     U = load_units(); out = []
     for f in facts:
         s = entity_hits(f['subject']); o = entity_hits(f['object']); r = entity_hits(f['relation'])

@@ -34,8 +34,10 @@ function GraphRAGCore(D) {
     const vat = has(SC.vat_mark).length > 0, other = has(SC.other_tax), neg = has(SC.not_vat_reg);
     if (neg.length && !vat) return [false, 'เป็นการจดทะเบียนอย่างอื่น (' + neg[0] + ') ไม่ใช่ภาษีมูลค่าเพิ่ม'];
     if (other.length && !vat && !core.length) return [false, 'คำถามเกี่ยวกับเรื่องอื่น (' + other[0] + ') ไม่ใช่การจดทะเบียนภาษีมูลค่าเพิ่ม'];
+    const filing = has(SC.filing_terms), anchors = has(SC.anchors);
+    const regCore = core.filter(n => !SC.penalty_shared.includes(n));
+    if (filing.length && !regCore.length && !anchors.length) return [false, 'การยื่นแบบแสดงรายการภาษีและการชำระภาษีรายเดือนอยู่นอกสโคป (ระบบตอบเฉพาะการจดทะเบียน)'];
     if (core.length) return [true, 'พบหัวข้อการจดทะเบียนในคำถาม: ' + core.slice(0, 3).join(', ')];
-    const anchors = has(SC.anchors);
     if (anchors.length) return [true, 'พบคำที่เกี่ยวกับการจดทะเบียน: ' + anchors[0]];
     if (peri.length >= SC.peripheral_min) return [true, 'พบหลายหัวข้อที่เกี่ยวข้อง: ' + peri.slice(0, 3).join(', ')];
     return [false, 'ไม่พบหัวข้อการจดทะเบียนภาษีมูลค่าเพิ่มในคำถาม'];
