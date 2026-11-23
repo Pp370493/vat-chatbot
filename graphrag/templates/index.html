@@ -31,6 +31,8 @@ button.go:disabled{opacity:.5;cursor:wait}
 <main>
 <section id="p1">
  <div class="box"><b>คำถาม</b><textarea id="q" maxlength="500" placeholder="เช่น ไม่จดทะเบียนภาษีมูลค่าเพิ่มมีโทษอย่างไร"></textarea><button class="go" id="go">ถาม</button> <span class="muted" id="stat"></span></div>
+ <div id="oos" class="box hidden" style="border-color:var(--warn)"><b>คำถามนี้อยู่นอกขอบเขตของระบบ</b><div class="muted" id="oosr" style="margin:4px 0"></div><div>ระบบนี้ตอบได้เฉพาะเรื่องการจดทะเบียนภาษีมูลค่าเพิ่มตามประกาศอธิบดีกรมสรรพากร ฉบับที่ 57, 159, 234 และมาตราที่เกี่ยวข้อง ได้แก่</div><ul id="oost"></ul><div class="muted">เรื่องอื่นกรุณาตรวจสอบกับกรมสรรพากรโดยตรง</div></div>
+ <div id="weak" class="box hidden" style="border-color:var(--warn);color:var(--warn)">หลักฐานที่ค้นได้อ่อน ข้อเท็จจริงด้านล่างอาจไม่ตรงคำถาม ควรตรวจกับตัวบทโดยตรง</div>
  <div id="res" class="hidden">
   <h2>จุดเริ่มต้นที่จับได้จากคำถาม</h2><div class="chips" id="starts"></div>
   <h2>เส้นทางบนกราฟ <span class="muted" style="font-weight:400;font-size:.85rem">(แดง = จุดเริ่มต้น เหลือง = ถัดไป 1 ขั้น เทา = ถัดไป 2 ขั้น)</span></h2><div id="path"></div>
@@ -59,7 +61,11 @@ async function ask(){
   try{
     const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
     const d=await r.json(); if(!r.ok){$('stat').textContent=d.error||'เกิดข้อผิดพลาด';return}
-    $('res').classList.remove('hidden');$('stat').textContent='';
+    $('stat').textContent='';
+  $('oos').classList.add('hidden');$('weak').classList.add('hidden');
+    if(!d.in_scope){$('res').classList.add('hidden');$('facts').innerHTML='';$('starts').innerHTML='';$('pathtxt').innerHTML='';$('oosr').textContent=d.reason;$('oost').innerHTML=d.topics.map(t=>'<li>'+esc(t)+'</li>').join('');$('oos').classList.remove('hidden');return}
+    if(d.weak)$('weak').classList.remove('hidden');
+    $('res').classList.remove('hidden');
     $('starts').innerHTML=d.start_entities.length?d.start_entities.map(s=>'<span class="chip s" title="'+esc(s.why)+'">'+esc(s.entity)+'</span>').join(''):'<span class="muted">จับเอนทิตีจากคำถามไม่ได้ ลองใช้คำเรียกอื่น</span>';
     drawPath(d);
     $('fh').textContent='ข้อเท็จจริงที่ใช้ ('+d.facts.length+' รายการ)';

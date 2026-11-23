@@ -5,6 +5,7 @@ function GraphRAGCore(D) {
     s = String(s).normalize('NFC').replace(/[๐-๙]/g, c => String(TD.indexOf(c))).replace(/ํา/g, 'ำ');
     return s.replace(/[\s​ ]+/g, '');
   }
+  const SC = D.scope, CORE = new Set(SC.core), IGN = new Set(SC.ignore_aliases);
   const names = Object.keys(D.entities), N = D.facts.length;
   const adj = {}, byEntity = {};
   names.forEach(n => { adj[n] = new Set(); byEntity[n] = []; });
@@ -17,7 +18,7 @@ function GraphRAGCore(D) {
   function startEntities(q, k = 3) {
     const t = norm(q), score = {}, why = {};
     names.forEach(n => {
-      const hit = D.entities[n].filter(a => t.includes(norm(a)));
+      const hit = D.entities[n].filter(a => !IGN.has(a) && t.includes(norm(a)));
       if (hit.length) { score[n] = idf[n] / 2; why[n] = 'คำในคำถามตรง: ' + hit.slice(0, 2).join(', '); }
     });
     if (!Object.keys(score).length) {           // ไม่เจอคำตรง: ใช้ความคล้ายของตัวอักษรกับชื่อเอนทิตี
@@ -26,7 +27,26 @@ function GraphRAGCore(D) {
     }
     return Object.keys(score).sort((a, b) => score[b] - score[a]).slice(0, k).map(n => ({ entity: n, score: +score[n].toFixed(3), why: why[n] }));
   }
+  function scope(q) {   // ตรรกะเดียวกับ GraphRAG.scope() ใน query.py
+    const t = norm(q), has = ws => ws.filter(w => t.includes(norm(w)));
+    const hits = names.filter(n => D.entities[n].some(a => !IGN.has(a) && t.includes(norm(a))));
+    const core = hits.filter(n => CORE.has(n)), peri = hits.filter(n => !CORE.has(n));
+    const vat = has(SC.vat_mark).length > 0, other = has(SC.other_tax), neg = has(SC.not_vat_reg);
+    if (neg.length && !vat) return [false, 'เป็นการจดทะเบียนอย่างอื่น (' + neg[0] + ') ไม่ใช่ภาษีมูลค่าเพิ่ม'];
+    if (other.length && !vat && !core.length) return [false, 'คำถามเกี่ยวกับเรื่องอื่น (' + other[0] + ') ไม่ใช่การจดทะเบียนภาษีมูลค่าเพิ่ม'];
+    if (core.length) return [true, 'พบหัวข้อการจดทะเบียนในคำถาม: ' + core.slice(0, 3).join(', ')];
+    const anchors = has(SC.anchors);
+    if (anchors.length) return [true, 'พบคำที่เกี่ยวกับการจดทะเบียน: ' + anchors[0]];
+    if (peri.length >= SC.peripheral_min) return [true, 'พบหลายหัวข้อที่เกี่ยวข้อง: ' + peri.slice(0, 3).join(', ')];
+    return [false, 'ไม่พบหัวข้อการจดทะเบียนภาษีมูลค่าเพิ่มในคำถาม'];
+  }
   function ask(q, top = 12, hops = 2) {
+    const [ok, reason] = scope(q);
+    if (!ok) return { question: q, in_scope: false, reason, topics: SC.topics, start_entities: [], reached: [], facts: [], weak: false };
+    const r = _ask(q, top, hops); r.in_scope = true; r.reason = reason; r.topics = SC.topics;
+    r.weak = !r.facts.length || r.facts[0].score < SC.weak_score; return r;
+  }
+  function _ask(q, top = 12, hops = 2) {
     const starts = startEntities(q), hop = {}, parent = {};
     starts.forEach(s => hop[s.entity] = 0);
     let frontier = Object.keys(hop);
@@ -50,6 +70,6 @@ function GraphRAGCore(D) {
     });
     return { question: q, start_entities: starts, reached: Object.entries(hop).sort((a, b) => a[1] - b[1]).map(([entity, h]) => ({ entity, hop: h })), facts };
   }
-  return { ask, startEntities, entities: names, byEntity };
+  return { ask, scope, startEntities, entities: names, byEntity };
 }
 if (typeof module !== 'undefined') module.exports = GraphRAGCore;

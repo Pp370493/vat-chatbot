@@ -24,4 +24,33 @@ class T(unittest.TestCase):
         r = c.post('/api/ask', json={'question': 'ใครมีอำนาจออกใบทะเบียนภาษีมูลค่าเพิ่ม'}).get_json()
         self.assertTrue(r['facts']); self.assertEqual(c.get('/').status_code, 200)
         g = c.get('/api/graph').get_json(); self.assertGreater(len(g['nodes']), 10)
+
+    # ---- สโคป (ชุดพัฒนาที่ผู้เขียนสร้างเอง ดู tests/scope_cases.json)
+    def _cases(self):
+        import json; return json.load(open(os.path.join(HERE, 'scope_cases.json'), encoding='utf-8'))
+    def test_scope_python(self):
+        from query import GraphRAG
+        G = GraphRAG(use_vectors=False); C = self._cases()
+        bad_in = [q for q in C['in_scope'] if not G.scope(q)[0]]; bad_out = [q for q in C['out_of_scope'] if G.scope(q)[0]]
+        self.assertEqual(bad_in, [], 'ปฏิเสธผิด'); self.assertEqual(bad_out, [], 'ตอบผิด')
+    def test_out_of_scope_returns_no_facts(self):
+        from query import GraphRAG
+        r = GraphRAG(use_vectors=False).ask('ภาษีเงินได้บุคคลธรรมดาคำนวณอย่างไร')
+        self.assertFalse(r['in_scope']); self.assertEqual(r['facts'], []); self.assertTrue(r['topics'])
+    def test_scope_js_matches_python(self):
+        import json, subprocess, shutil
+        if not shutil.which('node'): self.skipTest('ไม่มี node')
+        from query import GraphRAG
+        from entities import ENTITIES, CORE, PERIPHERAL_MIN, OTHER_TAX, QUERY_IGNORE_ALIASES, TOPICS, WEAK_SCORE, NOT_VAT_REG, VAT_MARK, SCOPE_ANCHORS
+        C = self._cases(); qs = C['in_scope'] + C['out_of_scope']
+        g = json.load(open(os.path.join(os.path.dirname(HERE), 'graph.json'), encoding='utf-8'))
+        data = {'scope': {'core': sorted(CORE), 'peripheral_min': PERIPHERAL_MIN, 'other_tax': OTHER_TAX, 'ignore_aliases': QUERY_IGNORE_ALIASES, 'topics': TOPICS,
+                          'weak_score': WEAK_SCORE, 'not_vat_reg': NOT_VAT_REG, 'vat_mark': VAT_MARK, 'anchors': SCOPE_ANCHORS},
+                'entities': ENTITIES, 'facts': g['facts'], 'edges': g['edges']}
+        js = ("const C=require(process.argv[1])(JSON.parse(require('fs').readFileSync(0,'utf8')));"
+              "const qs=JSON.parse(process.argv[2]);console.log(JSON.stringify(qs.map(q=>C.scope(q)[0])))")
+        out = subprocess.run(['node', '-e', js, os.path.join(os.path.dirname(HERE), 'standalone_core.js'), json.dumps(qs, ensure_ascii=False)],
+                             input=json.dumps(data, ensure_ascii=False), capture_output=True, text=True, check=True).stdout
+        G = GraphRAG(use_vectors=False)
+        self.assertEqual(json.loads(out), [G.scope(q)[0] for q in qs])
 if __name__ == '__main__': unittest.main()

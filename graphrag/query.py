@@ -7,7 +7,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, 'core'))
 os.environ.setdefault('VAT_E5_DIR', os.path.join(ROOT, 'models', 'multilingual-e5-small-q8'))
-from entities import ENTITIES
+from entities import ENTITIES, CORE, PERIPHERAL_MIN, OTHER_TAX, QUERY_IGNORE_ALIASES, TOPICS, WEAK_SCORE, NOT_VAT_REG, VAT_MARK, SCOPE_ANCHORS
 from verify_facts import norm
 
 class GraphRAG:
@@ -37,7 +37,7 @@ class GraphRAG:
     def start_entities(self, q, k=3):
         t = norm(q); score = collections.defaultdict(float); why = {}
         for name, aliases in ENTITIES.items():
-            hit = [a for a in aliases if norm(a) in t]
+            hit = [a for a in aliases if a not in QUERY_IGNORE_ALIASES and norm(a) in t]
             if hit: score[name] += 1.0 * self.idf[name] / 2; why[name] = 'คำในคำถามตรง: ' + ', '.join(hit[:2])
         if self.emb is not None:
             qv = self.emb.encode([q], 'query')[0]; qc = (qv - self.mE); qc = qc / np.linalg.norm(qc)
@@ -47,7 +47,29 @@ class GraphRAG:
                     score[self.names[i]] += float(sims[i]); why.setdefault(self.names[i], f'ความหมายใกล้คำถาม ({sims[i]:.2f})')
         top = sorted(score, key=lambda n: -score[n])[:k]
         return [{'entity': n, 'score': round(score[n], 3), 'why': why[n]} for n in top]
+    def scope(self, q):
+        """ตัดสินว่าคำถามอยู่ในสโคป (หัวข้อการจดทะเบียน) หรือไม่ ใช้การจับคำเฉพาะ ไม่ใช้โมเดล ผลเหมือนกันกับเวอร์ชัน JavaScript"""
+        t = norm(q)
+        hits = [n for n, al in ENTITIES.items() if any(a not in QUERY_IGNORE_ALIASES and norm(a) in t for a in al)]
+        core = [n for n in hits if n in CORE]; peri = [n for n in hits if n not in CORE]
+        vat = any(norm(w) in t for w in VAT_MARK)
+        other = [w for w in OTHER_TAX if norm(w) in t]
+        neg = [w for w in NOT_VAT_REG if norm(w) in t]
+        if neg and not vat: return False, 'เป็นการจดทะเบียนอย่างอื่น (' + neg[0] + ') ไม่ใช่ภาษีมูลค่าเพิ่ม'
+        if other and not vat and not core: return False, 'คำถามเกี่ยวกับเรื่องอื่น (' + other[0] + ') ไม่ใช่การจดทะเบียนภาษีมูลค่าเพิ่ม'
+        if core: return True, 'พบหัวข้อการจดทะเบียนในคำถาม: ' + ', '.join(core[:3])
+        anchors = [w for w in SCOPE_ANCHORS if norm(w) in t]
+        if anchors: return True, 'พบคำที่เกี่ยวกับการจดทะเบียน: ' + anchors[0]
+        if len(peri) >= PERIPHERAL_MIN: return True, 'พบหลายหัวข้อที่เกี่ยวข้อง: ' + ', '.join(peri[:3])
+        return False, 'ไม่พบหัวข้อการจดทะเบียนภาษีมูลค่าเพิ่มในคำถาม'
     def ask(self, q, top_facts=12):
+        ok, reason = self.scope(q)
+        if not ok:
+            return {'question': q, 'in_scope': False, 'reason': reason, 'topics': TOPICS, 'start_entities': [], 'reached': [], 'facts': [], 'weak': False}
+        r = self._ask(q, top_facts); r['in_scope'] = True; r['reason'] = reason; r['topics'] = TOPICS
+        r['weak'] = (not r['facts']) or r['facts'][0]['score'] < WEAK_SCORE
+        return r
+    def _ask(self, q, top_facts=12):
         starts = self.start_entities(q); hop = {s['entity']: 0 for s in starts}; parent = {}
         frontier = list(hop)
         for h in range(1, self.hops + 1):

@@ -32,6 +32,8 @@ button.go{font:inherit;padding:8px 18px;border:0;border-radius:8px;background:va
 <section id="p1">
  <div class="box"><b>คำถาม</b><textarea id="q" maxlength="500" placeholder="เช่น ไม่จดทะเบียนภาษีมูลค่าเพิ่มมีโทษอย่างไร"></textarea><button class="go" id="go">ถาม</button>
   <div style="margin-top:8px"><span class="muted" style="font-size:.85rem">ตัวอย่าง:</span> <span class="ex">ไม่จดทะเบียนภาษีมูลค่าเพิ่มมีโทษอย่างไร</span><span class="ex">บุคคลธรรมดาต้องใช้เอกสารอะไรในการยื่นคำขอจดทะเบียน</span><span class="ex">ใครมีอำนาจออกใบทะเบียนภาษีมูลค่าเพิ่ม</span><span class="ex">ต้องยื่นแบบภาษีรายเดือนภายในวันที่เท่าไร</span></div></div>
+ <div id="oos" class="box hidden" style="border-color:var(--warn)"><b>คำถามนี้อยู่นอกขอบเขตของระบบ</b><div class="muted" id="oosr" style="margin:4px 0"></div><div>ระบบนี้ตอบได้เฉพาะเรื่องการจดทะเบียนภาษีมูลค่าเพิ่มตามประกาศอธิบดีกรมสรรพากร ฉบับที่ 57, 159, 234 และมาตราที่เกี่ยวข้อง ได้แก่</div><ul id="oost"></ul><div class="muted">เรื่องอื่นกรุณาตรวจสอบกับกรมสรรพากรโดยตรง</div></div>
+ <div id="weak" class="box hidden" style="border-color:var(--warn);color:var(--warn)">หลักฐานที่ค้นได้อ่อน ข้อเท็จจริงด้านล่างอาจไม่ตรงคำถาม ควรตรวจกับตัวบทโดยตรง</div>
  <div id="res" class="hidden">
   <h2>จุดเริ่มต้นที่จับได้จากคำถาม</h2><div class="chips" id="starts"></div>
   <h2>เส้นทางบนกราฟ <span class="muted" style="font-weight:400;font-size:.85rem">(แดง = จุดเริ่มต้น เหลือง = ถัดไป 1 ขั้น เทา = ถัดไป 2 ขั้น)</span></h2><div id="path"></div><div class="pathtxt" id="pathtxt"></div>
@@ -63,6 +65,9 @@ function drawPath(d){
 function ask(){
   const q=$('q').value.trim(); if(!q) return;
   const d=C.ask(q);
+  $('oos').classList.add('hidden');$('weak').classList.add('hidden');
+  if(!d.in_scope){$('res').classList.add('hidden');$('facts').innerHTML='';$('starts').innerHTML='';$('pathtxt').innerHTML='';$('oosr').textContent=d.reason;$('oost').innerHTML=d.topics.map(t=>'<li>'+esc(t)+'</li>').join('');$('oos').classList.remove('hidden');return}
+  if(d.weak)$('weak').classList.remove('hidden');
   $('res').classList.remove('hidden');
   $('starts').innerHTML=d.start_entities.length?d.start_entities.map(s=>'<span class="chip s" title="'+esc(s.why)+'">'+esc(s.entity)+'</span>').join(''):'<span class="muted">จับเรื่องจากคำถามไม่ได้ ลองใช้คำเรียกอื่น เช่น เบี้ยปรับ ใบทะเบียน ยื่นแบบ</span>';
   drawPath(d);
