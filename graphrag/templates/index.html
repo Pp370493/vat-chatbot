@@ -20,7 +20,9 @@ button.go:disabled{opacity:.5;cursor:wait}
 #path{height:300px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .fact{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;background:var(--bg)}
 .fid{font-size:.8rem;color:var(--muted)}.srv{font-weight:600}.rel{color:var(--accent);margin:0 6px}
-.q{font-size:.88rem;color:var(--muted);margin-top:4px}.src{font-size:.78rem;color:var(--muted);margin-top:4px}
+.q{font-size:.88rem;color:var(--muted);margin-top:4px}.det{font-size:.85rem;margin-top:6px;padding:6px 8px;border-left:3px solid var(--muted)}
+.chb{margin:2px;padding:4px 10px;border:1px solid var(--muted);border-radius:6px;background:transparent;cursor:pointer;color:inherit}
+.src{font-size:.78rem;color:var(--muted);margin-top:4px}
 .muted{color:var(--muted)}h2{font-size:1rem;margin:14px 0 6px}
 #all{height:70vh;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .hidden{display:none}
@@ -30,9 +32,10 @@ button.go:disabled{opacity:.5;cursor:wait}
 <nav><button id="t1" class="on">ถามตอบ</button><button id="t2">กราฟทั้งหมด</button></nav>
 <main>
 <section id="p1">
- <div class="box"><b>คำถาม</b><textarea id="q" maxlength="500" placeholder="เช่น ไม่จดทะเบียนภาษีมูลค่าเพิ่มมีโทษอย่างไร"></textarea><button class="go" id="go">ถาม</button> <span class="muted" id="stat"></span></div>
+ <div class="box"><b>คำถาม</b><textarea id="q" maxlength="500" placeholder="เช่น จดทะเบียนล่วงหน้าก่อนเริ่มกิจการได้กี่เดือน"></textarea><button class="go" id="go">ถาม</button> <span class="muted" id="stat"></span></div>
  <div id="oos" class="box hidden" style="border-color:var(--warn)"><b>คำถามนี้อยู่นอกขอบเขตของระบบ</b><div class="muted" id="oosr" style="margin:4px 0"></div><div>ระบบนี้ตอบได้เฉพาะเรื่องการจดทะเบียนภาษีมูลค่าเพิ่มตามประกาศอธิบดีกรมสรรพากร ฉบับที่ 57, 159, 234 และมาตราที่เกี่ยวข้อง ได้แก่</div><ul id="oost"></ul><div class="muted">เรื่องอื่นกรุณาตรวจสอบกับกรมสรรพากรโดยตรง</div></div>
  <div id="weak" class="box hidden" style="border-color:var(--warn);color:var(--warn)">หลักฐานที่ค้นได้อ่อน ข้อเท็จจริงด้านล่างอาจไม่ตรงคำถาม ควรตรวจกับตัวบทโดยตรง</div>
+ <div id="ans" class="box hidden"></div>
  <div id="res" class="hidden">
   <h2>จุดเริ่มต้นที่จับได้จากคำถาม</h2><div class="chips" id="starts"></div>
   <h2>เส้นทางบนกราฟ <span class="muted" style="font-weight:400;font-size:.85rem">(แดง = จุดเริ่มต้น เหลือง = ถัดไป 1 ขั้น เทา = ถัดไป 2 ขั้น)</span></h2><div id="path"></div>
@@ -55,11 +58,28 @@ function drawPath(d){
   const edges=Object.keys(idx).map(k=>{const [a,b]=k.split('|');return{from:a,to:b,arrows:'to',color:'#8c959f'}});
   pathNet=new vis.Network($('path'),{nodes:new vis.DataSet(nodes),edges:new vis.DataSet(edges)},{physics:{solver:'forceAtlas2Based',stabilization:{iterations:200}},layout:{improvedLayout:true}});
 }
+let CH=null;
+function ansHtml(a){
+  if(a.status==='out_of_scope'||a.status==='not_found') return '<b>'+esc(a.text)+'</b>';
+  let h='';
+  if(a.status==='needs_channel') h+='<b>คำถามนี้ขึ้นกับช่องทางการจดทะเบียน — เลือกช่องทาง:</b> '+a.options.map(o=>'<button class="chb" data-c="'+o.channel+'">'+esc(o.name)+'</button>').join(' ')+'<hr>';
+  else if(a.channel_name) h+='<div class="muted">ช่องทาง: '+esc(a.channel_name)+(a.channel?' <button class="chb" data-c="">เปลี่ยนช่องทาง</button>':'')+'</div>';
+  a.steps.forEach((s,i)=>{h+='<div class="fact"><div class="fid">ขั้นที่ '+(i+1)+' · '+esc(s.title)+'</div>'+s.facts.map(f=>'<div>'+esc(f.subject)+' <span class="rel">'+esc(f.relation)+'</span> '+esc(f.object)+' <span class="muted">('+[f.cite.label].concat((f.also||[]).map(a=>a.cite.label)).map(esc).join('; ')+')</span><div class="q">“'+esc(f.quote)+'”</div></div>').join('')+'</div>';});
+  (a.notes||[]).forEach(n=>h+='<div class="muted">หมายเหตุ: '+esc(n)+'</div>');
+  if(a.citations.length) h+='<div class="src"><b>อ้างอิง:</b> '+a.citations.map(c=>esc(c.label)).join(' · ')+'</div>';
+  return h;
+}
+function showAns(a){
+  const el=$('ans'); if(a.status==='out_of_scope'){el.classList.add('hidden');return}
+  el.innerHTML=ansHtml(a); el.classList.remove('hidden');
+  el.querySelectorAll('.chb').forEach(b=>b.onclick=()=>{CH=b.dataset.c||null;ask()});
+}
 async function ask(){
   const q=$('q').value.trim(); if(!q) return;
   $('go').disabled=true;$('stat').textContent='กำลังค้น...';
   try{
     const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})});
+    fetch('/api/answer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,channel:CH})}).then(x=>x.json()).then(showAns).catch(()=>{});
     const d=await r.json(); if(!r.ok){$('stat').textContent=d.error||'เกิดข้อผิดพลาด';return}
     $('stat').textContent='';
   $('oos').classList.add('hidden');$('weak').classList.add('hidden');
@@ -71,10 +91,18 @@ async function ask(){
     $('fh').textContent='ข้อเท็จจริงที่ใช้ ('+d.facts.length+' รายการ)';
     $('facts').innerHTML=d.facts.map(f=>'<div class="fact"><div class="fid">'+esc(f.id)+' · ห่างจากจุดเริ่มต้น '+f.hop+' ขั้น · คะแนน '+f.score+(f.reviewed?'':' · ยังไม่ผ่านการตรวจ')+'</div>'+
       '<div><span class="srv">'+esc(f.subject)+'</span><span class="rel">→ '+esc(f.relation)+' →</span><span class="srv">'+esc(f.object)+'</span></div>'+
-      '<div class="q">“'+esc(f.quote.replace(/ … /g,' … '))+'”</div><div class="src">ที่มา: '+esc(f.source)+'</div></div>').join('');
+      '<div class="q">“'+esc(f.quote.replace(/ … /g,' … '))+'”</div><div class="src">ที่มา: '+esc(f.source)+'</div>'+detHtml(d,f)+'</div>').join('')+atomHtml(d);
   }catch(e){$('stat').textContent='เชื่อมต่อเซิร์ฟเวอร์ไม่ได้'}finally{$('go').disabled=false}
 }
-$('go').onclick=ask;$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))ask()});
+function detHtml(d,f){
+  const x=(d.details||{})[f.id]; if(!x) return '';
+  return '<div class="det"><b>รายละเอียดจากตัวบทย่อย</b> <span class="muted">(แบ่งด้วยกฎ ยังไม่ผ่านผู้เชี่ยวชาญ)</span>'+Object.entries(x).map(([r,v])=>'<div><span class="chip">'+esc(r)+'</span> '+v.map(i=>r==='อ้างอิงไปยังหน่วยอื่น'?esc(i.ref)+' → '+esc(i.unit_id)+' ('+i.fact_ids.join(', ')+')':esc(i.text)+' <span class="muted">['+esc(i.id)+']</span>').join(' · ')+'</div>').join('')+'</div>';
+}
+function atomHtml(d){
+  if(!d.atoms||!d.atoms.length) return '';
+  return '<div class="fact"><div class="fid">ไม่พบข้อเท็จจริงที่ตรงนัก — ตัวบทย่อยที่เกี่ยวข้อง (ยังไม่ผ่านการตรวจ)</div>'+d.atoms.map(a=>'<div class="q"><span class="chip">'+esc(a.role)+'</span> '+esc(a.text)+' <span class="muted">['+esc(a.id)+' · '+esc(a.unit_id)+']</span></div>').join('')+'</div>';
+}
+$('go').onclick=()=>{CH=null;ask()};$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){CH=null;ask()}});
 let allNet=null;
 async function loadAll(){
   if(allNet) return;

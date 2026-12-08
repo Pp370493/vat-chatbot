@@ -1,0 +1,378 @@
+<title>VAT GraphRAG</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@500;600&family=Sarabun:wght@400;500;600&display=swap">
+<style>
+/* ทิศทาง: เอกสารราชการยุคใหม่ — กระดาษเทาฟ้า หมึกน้ำเงินเข้ม สีหลักเขียวหมอก; 3 ส่วน: กราฟ (ซ้าย) · ถามตอบสรุปย่อหน้าเดียว (กลาง) · ตัวบทอ้างอิง (ขวา) */
+:root{
+  --bg:#EEF2F5; --surface:#FFFFFF; --ink:#14232E; --muted:#566874; --line:#D3DCE3;
+  --accent:#0E6B73; --accent-ink:#FFFFFF; --accent-soft:#DCEEF0; --user:#E3EBF2; --hl:#FFF1B8;
+  --ok:#1D7447; --ok-soft:#DDF1E6; --warn:#8F5A00; --warn-soft:#F8EBCF; --stop:#A8322A; --stop-soft:#F7DEDB; --info:#2C5AA0; --info-soft:#DEE8F6;
+  --font-body:"Sarabun","Noto Sans Thai",system-ui,sans-serif; --font-head:"IBM Plex Sans Thai","Sarabun",system-ui,sans-serif;
+  --radius:12px; --gutter-l:max(16px,env(safe-area-inset-left,0px)); --gutter-r:max(16px,env(safe-area-inset-right,0px));
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E161C; --surface:#16222A; --ink:#E7EEF2; --muted:#93A6B2; --line:#283843;
+  --accent:#5EC3CB; --accent-ink:#062428; --accent-soft:#143338; --user:#1D2D38; --hl:#4A3F12;
+  --ok:#6BCB95; --ok-soft:#14301F; --warn:#E0B060; --warn-soft:#38290E; --stop:#F0877E; --stop-soft:#3A1B18; --info:#8DB4EE; --info-soft:#172A44; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E161C; --surface:#16222A; --ink:#E7EEF2; --muted:#93A6B2; --line:#283843;
+  --accent:#5EC3CB; --accent-ink:#062428; --accent-soft:#143338; --user:#1D2D38; --hl:#4A3F12;
+  --ok:#6BCB95; --ok-soft:#14301F; --warn:#E0B060; --warn-soft:#38290E; --stop:#F0877E; --stop-soft:#3A1B18; --info:#8DB4EE; --info-soft:#172A44; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.65;padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-block:0;min-height:100%}
+button,textarea{font:inherit;color:inherit}
+.app{max-width:1520px;margin:0 auto;padding-block:20px 8px;display:grid;gap:20px;align-items:start;
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"center" "refs" "graph"}
+#center{grid-area:center;min-width:0;max-width:760px;width:100%;margin:0 auto}
+#refPanel{grid-area:refs;min-width:0} #graphPanel{grid-area:graph;min-width:0}
+@media (min-width:820px){.app{grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"center refs" "center graph"}#center{margin:0;max-width:none}}
+@media (min-width:1180px){.app{grid-template-columns:340px minmax(0,1fr) 400px;grid-template-areas:"graph center refs"}
+  #graphPanel,#refPanel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}#center{max-width:760px;margin:0 auto}}
+header h1{font-family:var(--font-head);font-weight:600;font-size:1.45rem;line-height:1.3;margin:0 0 4px;text-wrap:balance}
+header .sub{margin:0;color:var(--muted)}
+.notice{margin:14px 0 0;padding:8px 12px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-size:.9rem}
+.empty{margin-top:22px}
+.empty h2{font-family:var(--font-head);font-weight:600;font-size:1rem;margin:0 0 4px}
+.empty p{margin:0 0 14px;color:var(--muted)}
+.group{margin:0 0 14px}
+.group h3{font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;font-weight:600}
+.ex{display:flex;flex-wrap:wrap;gap:6px}
+.ex button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;text-align:left;line-height:1.4;min-width:0;max-width:100%}
+.ex button:hover{border-color:var(--accent);color:var(--accent)}
+#thread{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.msg-user{align-self:flex-end;max-width:88%;background:var(--user);border-radius:var(--radius) var(--radius) 4px var(--radius);padding:8px 14px;overflow-wrap:anywhere}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;min-width:0;cursor:default}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:6px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.82rem;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.info{background:var(--info-soft);color:var(--info)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.stop{background:var(--stop-soft);color:var(--stop)}
+.chan{color:var(--muted);font-size:.9rem}
+.summary{margin:6px 0 0;font-size:1.04rem;line-height:1.8;overflow-wrap:anywhere}
+.summary.draft{color:var(--muted)}
+.wait{color:var(--muted);display:flex;align-items:center;gap:10px;margin:8px 0 0}
+.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 0.9s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}*{scroll-behavior:auto!important}}
+button.cite{border:1px solid var(--line);background:var(--bg);color:var(--accent);border-radius:6px;padding:0 6px;margin:0 1px;font-size:.82rem;cursor:pointer;line-height:1.5;vertical-align:baseline}
+button.cite:hover{border-color:var(--accent)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:.84rem;color:var(--muted)}
+.badge{border-radius:6px;padding:1px 8px;background:var(--bg)}
+.badge.llm{background:var(--accent-soft);color:var(--accent)}
+.badge.auto{background:var(--warn-soft);color:var(--warn)}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 12px;cursor:pointer;font-size:.9rem}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.primary:hover{color:var(--accent-ink);filter:brightness(1.08)}
+.actions .lbl{color:var(--muted);font-size:.85rem}
+.note{color:var(--muted);font-size:.9rem;margin:8px 0 0}
+.near{margin:8px 0 0;padding:8px 12px;border-radius:8px;background:var(--bg);font-size:.92rem}
+.near h4{margin:0 0 4px;font-size:.85rem;color:var(--muted);font-weight:600}
+.near p{margin:0 0 6px}
+.topics{margin:6px 0 0;padding-left:1.2rem;font-size:.92rem}
+details{margin-top:4px}
+summary{cursor:pointer;color:var(--muted);font-size:.85rem}
+summary:hover{color:var(--accent)}
+.src dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 0;font-size:.85rem;color:var(--muted)}
+.src dt{font-weight:600} .src dd{margin:0;min-width:0;overflow-wrap:anywhere}
+/* แผงข้าง */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:0;margin:0}
+.panel>summary{list-style:none;padding:12px 14px;font-family:var(--font-head);font-weight:600;font-size:1rem;color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.panel>summary::-webkit-details-marker{display:none}
+.panel>summary::after{content:"▾";color:var(--muted);transition:transform .15s}
+.panel:not([open])>summary::after{transform:rotate(-90deg)}
+.panel .body{padding:0 14px 14px}
+.panel .hint{margin:0 0 10px;color:var(--muted);font-size:.86rem}
+.refgrp{margin:12px 0 0;font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.ref{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0 0;background:var(--bg)}
+.ref.hl{background:var(--hl);border-color:var(--warn)}
+.ref .lab{font-weight:600;font-size:.9rem;overflow-wrap:anywhere}
+.ref blockquote{margin:6px 0 0;padding:0 0 0 10px;border-left:3px solid var(--accent);font-size:.92rem;overflow-wrap:anywhere}
+.ref .also{font-size:.78rem;color:var(--muted);margin-top:4px}
+.ref details{margin-top:6px}
+.ref .fx{font-size:.84rem;color:var(--muted);margin:4px 0 0;overflow-wrap:anywhere}
+.tog{display:flex;gap:6px;margin:0 0 8px}
+.tog button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 8px;cursor:pointer;font-size:.84rem}
+.tog button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+#graph{height:360px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#graphMsg{padding:14px;color:var(--muted);font-size:.9rem}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#graphCap{margin:8px 0 0;font-size:.86rem;color:var(--muted);overflow-wrap:anywhere}
+#graphCap b{color:var(--ink)}
+.composer{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 78%,transparent);padding:14px 0 calc(10px + env(safe-area-inset-bottom,0px));margin-top:18px}
+.composer form{display:flex;gap:8px;align-items:flex-end;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:8px}
+.composer form:focus-within{border-color:var(--accent)}
+.composer textarea{flex:1;min-width:0;border:0;background:transparent;resize:none;outline:0;min-height:44px;max-height:140px;padding:6px 8px;line-height:1.5}
+.composer .btn.primary{padding:9px 18px;font-weight:600;flex:none}
+.hint2{font-size:.8rem;color:var(--muted);margin:6px 2px 0}
+.foot{font-size:.82rem;color:var(--muted);margin:10px 0 0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:480px){.card{padding:12px}.msg-user{max-width:94%}#graph{height:300px}}
+</style>
+<div class="app">
+  <details class="panel" id="graphPanel" open>
+    <summary>กราฟความเชื่อมโยง</summary>
+    <div class="body">
+      <p class="hint">เอนทิตีเป็นโหนด เส้นคือข้อเท็จจริงที่เชื่อมสองเอนทิตี เมื่อถามแล้วโหนดและเส้นที่ใช้ตอบจะถูกเน้น</p>
+      <div class="tog" id="tog"><button type="button" data-v="all" aria-pressed="true">ทั้งฐาน</button><button type="button" data-v="used" aria-pressed="false">เฉพาะที่เกี่ยวข้อง</button></div>
+      <div id="graph"><div id="graphMsg">กำลังโหลดกราฟ…</div></div>
+      <div class="legend" id="legend"></div>
+      <p id="graphCap">คลิกโหนดเพื่อดูคำเรียกและจำนวนข้อเท็จจริง</p>
+    </div>
+  </details>
+  <div id="center">
+    <header>
+      <h1>ถามตอบการจดทะเบียนภาษีมูลค่าเพิ่ม</h1>
+      <p class="sub">ตอบจากประกาศอธิบดีกรมสรรพากร ฉบับที่ 57, 159, 234 และมาตราที่เกี่ยวข้องของประมวลรัษฎากร ตัวบทที่ใช้ตอบอยู่ด้านขวา</p>
+      <p class="notice">ฉบับทดลอง ข้อเท็จจริงและตารางคำพ้องยังไม่ผ่านผู้เชี่ยวชาญ ไม่ใช่คำแนะนำทางกฎหมาย ตอบเฉพาะการจดทะเบียนภาษีมูลค่าเพิ่ม</p>
+    </header>
+    <section class="empty" id="empty">
+      <h2>ลองถามได้เลย หรือเลือกตัวอย่าง</h2>
+      <p>พิมพ์เป็นภาษาพูดได้ เช่น "จดแวท" "ใบ ภพ20" ระบบจะแปลงเป็นคำตามตัวบทก่อนค้น แล้วสรุปเป็นย่อหน้าเดียว</p>
+      <div id="examples"></div>
+    </section>
+    <main id="thread" aria-live="polite"></main>
+    <div class="composer">
+      <form id="form" autocomplete="off">
+        <textarea id="q" rows="1" maxlength="500" placeholder="พิมพ์คำถาม เช่น จดทะเบียนล่วงหน้าก่อนเริ่มกิจการได้กี่เดือน" aria-label="คำถาม"></textarea>
+        <button class="btn primary" type="submit" id="send">ถาม</button>
+      </form>
+      <p class="hint2">Enter เพื่อส่ง · Shift+Enter ขึ้นบรรทัดใหม่ · ถ้าคำตอบขึ้นกับช่องทาง ระบบจะถามกลับ</p>
+    </div>
+    <p class="foot" id="scopeNote"></p>
+  </div>
+  <details class="panel" id="refPanel" open>
+    <summary>อ้างอิงตามตัวบท</summary>
+    <div class="body" id="refBody"><p class="hint">ถ้อยคำจริงของประกาศและประมวลรัษฎากรที่ใช้ตอบจะแสดงที่นี่ กดอ้างอิงในย่อหน้าสรุปเพื่อเน้นข้อที่เกี่ยวข้อง</p></div>
+  </details>
+</div>
+<script>
+const DATA=__DATA__;
+const UNITS_TOTAL=__UNITS__;
+__CORE__
+__SUMMARY_JS__
+const C=GraphRAGCore(DATA);
+const S=SummaryCore(__SUMMARY_HEAD__);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const EXAMPLES=[
+ ['ถามตรง ๆ',['จดทะเบียนล่วงหน้าก่อนเริ่มกิจการได้กี่เดือน','ใครมีอำนาจออกใบทะเบียนภาษีมูลค่าเพิ่ม']],
+ ['เชื่อมประกาศกับมาตราในประมวล',['ขายปุ๋ยต้องจดแวทไหม','ผู้ประกอบการรายใหม่ขายสินค้าในราชอาณาจักรมาหลายเดือนแล้วแต่ยังไม่ได้จดทะเบียนภาษีมูลค่าเพิ่ม ต้องจดหรือไม่ ต้องยื่นเมื่อใด และมีบทกฎหมายใดกำหนด ถ้ายื่นด้วยกระดาษ']],
+ ['ต้องระบุช่องทาง',['นิติบุคคลที่อยู่ระหว่างชำระบัญชีจะยื่นคำขอจดทะเบียนภาษีมูลค่าเพิ่มได้หรือไม่']],
+ ['เปรียบเทียบกระดาษกับอินเทอร์เน็ต',['เปรียบเทียบเอกสารที่นิติบุคคลต้องแนบ ระหว่างยื่นด้วยกระดาษกับยื่นทางอินเทอร์เน็ต']],
+ ['ข้อมูลไม่พอ ส่งผู้เชี่ยวชาญ',['ผู้ประกอบการที่ขายสินค้าเฉพาะบางเดือนตามฤดูกาล ต้องจดทะเบียนภาษีมูลค่าเพิ่มตลอดทั้งปีหรือไม่']],
+ ['นอกขอบเขต',['ขอคืนแวทตอนส่งออกใช้เวลากี่วัน','ภาษีเงินได้บุคคลธรรมดาคำนวณอย่างไร']]
+];
+$('examples').innerHTML=EXAMPLES.map(([g,qs])=>'<div class="group"><h3>'+esc(g)+'</h3><div class="ex">'+qs.map(q=>'<button type="button" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div></div>').join('');
+{const units=new Set(DATA.facts.filter(f=>f.group!=='reference').map(f=>f.source_label)).size;
+ $('scopeNote').textContent='ฐานข้อมูลนี้มีข้อเท็จจริงจาก '+units+' หน่วยตัวบท จากทั้งหมด '+UNITS_TOTAL+' หน่วยของตัวบทฉบับปัจจุบัน เรื่องที่ไม่อยู่ในฐานจะตอบว่าข้อมูลไม่พอหรือนอกขอบเขต ไม่เดา · ค้นด้วยการจับคำ';}
+const MODE={announcement:['ตอบจากประกาศ','ok'],code:['ตอบจากประมวลรัษฎากร','ok'],chain:['ไล่จากประเภทกิจการสู่มาตรา','ok'],compare:['เปรียบเทียบช่องทาง','info']};
+const CHN={'57':'กระดาษ (ฉบับที่ 57)','159':'อินเทอร์เน็ต (ฉบับที่ 159)','234':'กรมพัฒนาธุรกิจการค้า (ฉบับที่ 234)'};
+const thread=$('thread'), factById=Object.fromEntries(DATA.facts.map(f=>[f.id,f]));
+const state={cur:null,view:'all',llm:true};
+/* ---------- LLM (capability sample) ---------- */
+let samplePromise=null;
+function getSample(){
+  if(!samplePromise) samplePromise=(window.claude&&typeof window.claude.use==='function')?window.claude.use('sample').then(s=>s||null,()=>null):Promise.resolve(null);
+  return samplePromise;
+}
+const REASON={none:'หน้านี้ยังไม่ได้เชื่อมต่อโมเดลภาษา (เปิดไฟล์ในเครื่องหรือนอกแอป) จึงแสดงสรุปอัตโนมัติ',
+  not_granted:'ยังไม่ได้อนุญาตให้หน้านี้ใช้ Claude จึงแสดงสรุปอัตโนมัติ',
+  cancelled:'หยุดการเรียบเรียงแล้ว จึงแสดงสรุปอัตโนมัติ',
+  rate_limited:'ใช้ Claude ถี่เกินไปหรือถึงขีดจำกัด จึงแสดงสรุปอัตโนมัติ ลองใหม่ภายหลัง',
+  rejected:'ย่อหน้าที่โมเดลเขียนไม่ผ่านการตรวจการอ้างอิงและตัวเลข จึงแสดงสรุปอัตโนมัติแทน',
+  error:'เรียก Claude ไม่สำเร็จ จึงแสดงสรุปอัตโนมัติ'};
+function citeify(text){
+  const t=esc(text);
+  return t.replace(/\(([^()]*)\)/g,(m,inner)=>'('+inner.split(';').map(x=>{const s=x.trim();return S.refsOf(s).size?'<button type="button" class="cite" data-c="'+esc(s)+'">'+s+'</button>':esc(s)}).join('; ')+')');
+}
+function setSummary(card,text,kind,reasonKey,detail){
+  const sum=card.querySelector('.sumbox'), meta=card.querySelector('.meta'); card._summary=text;
+  sum.className='sumbox summary'; sum.innerHTML=citeify(text);
+  const label=kind==='llm'?'<span class="badge llm">สรุปโดย Claude · ตรวจการอ้างอิงและตัวเลขแล้ว</span>':'<span class="badge auto">สรุปอัตโนมัติจากข้อเท็จจริง (ไม่ได้ใช้โมเดลภาษา)</span>';
+  let more=''; if(reasonKey) more='<span>'+esc(REASON[reasonKey]||REASON.error)+(detail?' ('+esc(detail)+')':'')+'</span>';
+  meta.innerHTML=label+more;
+  if(kind!=='llm'&&reasonKey&&reasonKey!=='none'&&reasonKey!=='not_granted'&&state.llm){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent='ให้ Claude เรียบเรียงอีกครั้ง';b.onclick=()=>runSummary(card,true);meta.appendChild(b)}
+}
+async function runSummary(card,retry){
+  const pkg=card._pkg, fb=S.fallbackParagraph(pkg), sum=card.querySelector('.sumbox'), meta=card.querySelector('.meta');
+  sum.className='sumbox wait'; sum.innerHTML='<span class="spin"></span><span>กำลังเรียบเรียงคำตอบสรุป…</span>'; meta.innerHTML='';
+  const sample=await getSample();
+  if(!sample||!state.llm){ setSummary(card,fb,'auto',sample?'not_granted':'none'); return }
+  const ctl=new AbortController(); const stop=document.createElement('button'); stop.type='button'; stop.className='btn'; stop.textContent='หยุด'; stop.onclick=()=>ctl.abort(); meta.appendChild(stop);
+  try{
+    const r=await sample(S.buildSummaryPrompt(pkg),{signal:ctl.signal,cache:retry?{refresh:true}:true,onText:({text})=>{sum.className='sumbox summary draft';sum.textContent=text}});
+    const text=String(r.text||'').trim(), ck=S.checkSummary(text,pkg);
+    if(ck.ok) setSummary(card,text,'llm'); else setSummary(card,fb,'auto','rejected',ck.reasons.join(' · '));
+  }catch(e){
+    const code=e&&e.code;
+    if(code==='not_granted'||code==='sampling_disabled'||code==='not_declared'||code==='capability_disabled'||code==='capability_removed'){state.llm=false;setSummary(card,fb,'auto','not_granted')}
+    else if(code==='cancelled') setSummary(card,fb,'auto','cancelled');
+    else if(code==='rate_limited') setSummary(card,fb,'auto','rate_limited');
+    else setSummary(card,fb,'auto','error',code||'');
+  }
+}
+/* ---------- แผงตัวบทอ้างอิง ---------- */
+function factsOf(pkg){
+  const out=[], seen=new Set();
+  const take=(group,f)=>{if(seen.has(f.id))return;seen.add(f.id);out.push({group,f})};
+  if(pkg.status==='ok') pkg.steps.forEach(st=>st.facts.forEach(f=>take(st.title,f)));
+  else if(pkg.status==='needs_expert'&&pkg.review) pkg.review.nearest.forEach(f=>take('ข้อมูลใกล้เคียง (ไม่ใช่คำตอบ)',f));
+  else if(pkg.status==='needs_channel'&&pkg.options) {/* ยังไม่มีข้อเท็จจริง */}
+  return out;
+}
+function renderRefs(pkg){
+  const body=$('refBody'); const list=pkg?factsOf(pkg):[];
+  if(!list.length){body.innerHTML='<p class="hint">'+(pkg?'คำถามนี้ยังไม่มีตัวบทที่ใช้ตอบ':'ถ้อยคำจริงของประกาศและประมวลรัษฎากรที่ใช้ตอบจะแสดงที่นี่ กดอ้างอิงในย่อหน้าสรุปเพื่อเน้นข้อที่เกี่ยวข้อง')+'</p>';return}
+  let h='<p class="hint">ถ้อยคำจริงของตัวบทที่ใช้ตอบ จัดตามลำดับขั้นของระบบ ('+list.length+' ข้อ)</p>', last=null;
+  list.forEach(({group,f})=>{
+    if(group!==last){h+='<div class="refgrp">'+esc(group)+'</div>';last=group}
+    const cs=[f.cite].concat((f.also||[]).map(a=>a.cite)), toks=[...new Set(cs.flatMap(c=>c.tokens||[]))];
+    h+='<div class="ref" data-toks="'+esc(toks.join('|'))+'" data-id="'+esc(f.id)+'"><div class="lab">'+esc(f.cite.label)+'</div>'+
+       (cs.length>1?'<div class="also">ข้อความใกล้เคียงกันใน: '+cs.slice(1).map(c=>esc(c.label)).join(' · ')+'</div>':'')+
+       '<blockquote>'+esc(f.quote)+'</blockquote><details><summary>ข้อเท็จจริงที่สกัด</summary><p class="fx">'+esc(f.subject)+' <b>'+esc(f.relation)+'</b> '+esc(f.object)+'</p></details></div>';
+  });
+  body.innerHTML=h;
+}
+function highlight(text){
+  const need=[...S.refsOf(text)]; let first=null;
+  document.querySelectorAll('#refBody .ref').forEach(el=>{
+    const toks=(el.dataset.toks||'').split('|'); const hit=need.length&&need.every(n=>toks.includes(n));
+    el.classList.toggle('hl',!!hit); if(hit&&!first) first=el;
+  });
+  if(first){$('refPanel').open=true;first.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+}
+/* ---------- กราฟความเชื่อมโยง ---------- */
+const SCOPE=DATA.scope, CORE=new Set(SCOPE.core), DEF=new Set(SCOPE.definition_entities||[]), REFE=new Set(SCOPE.reference_entities||[]);
+const tierOf=n=>CORE.has(n)?'core':DEF.has(n)?'def':REFE.has(n)?'ref':'peri';
+const TIERS={core:['หัวข้อหลัก','--accent'],def:['นิยาม/ข้อยกเว้น','--info'],peri:['รอบนอก','--muted'],ref:['กลุ่มอ้างอิง (ไม่ใช้ตอบ)','--line']};
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function alpha(hex,a){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return hex;const n=parseInt(m[1],16);return 'rgba('+(n>>16&255)+','+(n>>8&255)+','+(n&255)+','+a+')'}
+const shortName=n=>n.replace(/\s*\([^)]*\)\s*/g,'').trim();
+const wrapLabel=(s,n)=>{const w=s.split(' ');let l='',o=[];for(const x of w){if((l+' '+x).length>n&&l){o.push(l);l=x}else l=l?l+' '+x:x}o.push(l);return o.join('\n')};
+let net=null, nodesDS=null, edgesDS=null, visReady=null, nodeInfo={};
+$('legend').innerHTML=Object.entries(TIERS).map(([k,[t,v]])=>'<span><i style="background:var('+v+')"></i>'+esc(t)+'</span>').join('')+'<span><i style="background:transparent;border:3px solid var(--warn)"></i>จุดเริ่มต้นของคำถาม</span>';
+function loadVis(){
+  if(visReady) return visReady;
+  visReady=new Promise(res=>{ if(window.vis) return res(true);
+    const s=document.createElement('script'); s.src='https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js'; s.onload=()=>res(true); s.onerror=()=>res(false); document.head.appendChild(s); });
+  return visReady;
+}
+async function initGraph(){
+  const ok=await loadVis();
+  if(!ok||!window.vis){ $('graph').innerHTML='<div id="graphMsg">โหลดไลบรารีกราฟไม่ได้ (ต้องต่ออินเทอร์เน็ต) ดูรายชื่อเอนทิตีที่ใช้ตอบแทนด้านล่าง</div>'; return }
+  const deg={}; DATA.edges.forEach(e=>{deg[e.a]=(deg[e.a]||0)+e.facts.length;deg[e.b]=(deg[e.b]||0)+e.facts.length});
+  nodesDS=new vis.DataSet(C.entities.map(n=>({id:n,label:wrapLabel(shortName(n),12),title:n,shape:'dot',size:8+Math.min(22,(C.byEntity[n]||[]).length*0.9)})));
+  edgesDS=new vis.DataSet(DATA.edges.map((e,i)=>({id:i,from:e.a,to:e.b,width:1+Math.min(4,e.facts.length/3)})));
+  $('graph').innerHTML='';
+  net=new vis.Network($('graph'),{nodes:nodesDS,edges:edgesDS},{
+    nodes:{font:{size:12,face:'Sarabun, system-ui, sans-serif'},borderWidth:1,scaling:{label:{enabled:false,drawThreshold:0}}},
+    edges:{smooth:false,color:{inherit:false}},
+    physics:{solver:'forceAtlas2Based',forceAtlas2Based:{gravitationalConstant:-70,springLength:110,springConstant:0.06},stabilization:{iterations:250}},
+    interaction:{hover:true,tooltipDelay:200,zoomView:true,dragView:true}});
+  net.once('stabilizationIterationsDone',()=>{net.setOptions({physics:false});net.fit({animation:false})});
+  net.on('click',p=>{ if(!p.nodes.length) return; const n=p.nodes[0], al=(DATA.entities[n]||[]).slice(0,8);
+    $('graphCap').innerHTML='<b>'+esc(n)+'</b> · '+esc(TIERS[tierOf(n)][0])+' · ข้อเท็จจริง '+((C.byEntity[n]||[]).length)+' ข้อ'+(al.length?' · คำเรียก: '+al.map(esc).join(', '):'')});
+  paintGraph();
+}
+function paintGraph(){
+  if(!net) return;
+  const cur=state.cur, used=cur?cur.used:new Set(), start=cur?cur.start:new Set(), has=cur&&used.size>0;
+  const ink=cssv('--ink'), line=cssv('--line'), accent=cssv('--accent'), warn=cssv('--warn'), bg=cssv('--bg');
+  const tcol={core:cssv('--accent'),def:cssv('--info'),peri:cssv('--muted'),ref:cssv('--line')};
+  const onlyUsed=state.view==='used'&&has;
+  nodesDS.update(C.entities.map(n=>{
+    const hot=!has||used.has(n)||start.has(n), base=tcol[tierOf(n)];
+    const showLab=has?(used.has(n)||start.has(n)):(tierOf(n)==='core'||tierOf(n)==='def');
+    return {id:n,hidden:onlyUsed&&!hot,label:showLab?wrapLabel(shortName(n),12):'',
+      color:{background:hot?base:alpha(base,0.28),border:start.has(n)?warn:(used.has(n)?ink:alpha(base,hot?1:0.28)),highlight:{background:base,border:ink}},
+      borderWidth:start.has(n)?4:(used.has(n)?2:1),font:{color:hot?ink:alpha(ink,0.35),size:hot&&has?14:12,face:'Sarabun, system-ui, sans-serif'}};
+  }));
+  edgesDS.update(DATA.edges.map((e,i)=>{
+    const hit=cur&&cur.factIds.size&&e.facts.some(f=>cur.factIds.has(f));
+    return {id:i,hidden:onlyUsed&&!hit,color:{color:hit?accent:alpha(line,has?0.45:1),highlight:accent},width:hit?3.5:1+Math.min(3,e.facts.length/4)};
+  }));
+  if(onlyUsed) net.fit({animation:false});
+}
+function renderGraphFallback(){
+  if(net||!state.cur) return;
+  const g=$('graph'); const names=[...state.cur.used];
+  if(g.querySelector('#graphMsg')&&names.length) g.innerHTML='<div id="graphMsg">โหลดไลบรารีกราฟไม่ได้ (ต้องต่ออินเทอร์เน็ต)<br>เอนทิตีที่ใช้ตอบ: '+names.map(esc).join(' · ')+'</div>';
+}
+function curFromPkg(pkg,q){
+  const list=factsOf(pkg), factIds=new Set(list.map(x=>x.f.id)), used=new Set();
+  list.forEach(({f})=>{(factById[f.id]?factById[f.id].entities:[]).forEach(e=>used.add(e))});
+  let start=new Set(); try{ if(pkg.status==='ok'||pkg.status==='needs_expert') start=new Set(C.ask(q).start_entities.map(s=>s.entity)); }catch(e){}
+  start.forEach(s=>used.add(s));
+  return {pkg,q,factIds,used,start};
+}
+function select(card){
+  document.querySelectorAll('#thread .card.sel').forEach(c=>c.classList.remove('sel')); card.classList.add('sel');
+  state.cur=card._cur; renderRefs(card._pkg); paintGraph(); renderGraphFallback();
+  $('graphCap').textContent=state.cur.used.size?('ใช้ '+state.cur.used.size+' เอนทิตีและ '+state.cur.factIds.size+' ข้อเท็จจริงในคำตอบนี้ · คลิกโหนดเพื่อดูรายละเอียด'):'คลิกโหนดเพื่อดูคำเรียกและจำนวนข้อเท็จจริง';
+}
+$('tog').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;state.view=b.dataset.v;$('tog').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));paintGraph()});
+/* ---------- การ์ดคำตอบ ---------- */
+function head(label,kind,extra){return '<div class="card-head"><span class="pill '+kind+'">'+esc(label)+'</span>'+(extra?'<span class="chan">'+esc(extra)+'</span>':'')+'</div>'}
+function sourceHtml(p){
+  const rows=[['โหมด',(MODE[p.mode]||['—'])[0]],['ช่องทาง',p.channel_name||'ไม่ได้ระบุ'],['จำนวนขั้นที่ใช้',String((p.steps||[]).length)+' ขั้น']];
+  if(p.review) rows.push(['ค่าครอบคลุมคำสำคัญ',Math.round(p.review.coverage*100)+'% (เกณฑ์ขั้นต่ำ 60%)']);
+  return '<details class="src"><summary>ที่มาของคำตอบ</summary><dl>'+rows.map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl></details>';
+}
+function copyText(text,btn){
+  const done=()=>{const o=btn.textContent;btn.textContent='คัดลอกแล้ว';setTimeout(()=>btn.textContent=o,1500)};
+  const fallback=()=>{const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){btn.textContent='คัดลอกไม่ได้'}t.remove()};
+  try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
+}
+function renderAnswer(p,q){
+  const card=document.createElement('article'); card.className='card'; let h='';
+  if(p.status==='out_of_scope'){
+    h+=head('นอกขอบเขต','stop')+'<p class="summary">คำถามนี้อยู่นอกขอบเขตของระบบ: '+esc((p.reason||'').replace(/^เรื่องนี้อยู่นอกสโคป \(|\)$/g,''))+'</p>'+
+       '<p class="note">ระบบตอบได้เฉพาะเรื่องต่อไปนี้ เรื่องอื่นกรุณาตรวจสอบกับกรมสรรพากรโดยตรง</p><ul class="topics">'+(p.topics||[]).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
+  }else if(p.status==='not_found'){
+    h+=head('ไม่พบข้อมูล','stop')+'<p class="summary">'+esc(p.text)+'</p>';
+  }else if(p.status==='needs_channel'){
+    h+=head('ต้องระบุช่องทาง','warn')+'<p class="summary">คำถามนี้ตอบต่างกันตามช่องทางการจดทะเบียน เลือกช่องทางที่ต้องการดู</p><div class="actions">'+
+      p.options.map(o=>'<button type="button" class="btn primary" data-ch="'+esc(o.channel)+'">'+esc(CHN[o.channel]||o.name)+'</button>').join('')+'</div>';
+  }else if(p.status==='needs_expert'){
+    h+=head('ส่งผู้เชี่ยวชาญ','warn')+'<p class="summary">เรื่องนี้อยู่ในขอบเขตการจดทะเบียนภาษีมูลค่าเพิ่ม แต่ข้อมูลในประกาศและประมวลที่มีอยู่ยังไม่พอจะตอบได้อย่างแน่ชัด จึงขอส่งให้ผู้เชี่ยวชาญตรวจสอบก่อน</p>';
+    const near=(p.review&&p.review.nearest)||[];
+    if(near.length) h+='<div class="near"><h4>ข้อมูลใกล้เคียงที่ค้นได้ (ไม่ใช่คำตอบของคำถามนี้ ดูถ้อยคำตัวบทด้านขวา)</h4>'+near.map(f=>'<p>'+esc(f.subject)+' <b>'+esc(f.relation)+'</b> '+esc(f.object)+'</p>').join('')+'</div>';
+    h+=sourceHtml(p);
+  }else{
+    const m=MODE[p.mode]||['ตอบจากฐานข้อมูล','ok'];
+    h+=head(m[0],m[1],p.channel_name?('ช่องทาง: '+p.channel_name):'')+'<p class="sumbox summary"></p><div class="meta"></div><div class="actions">';
+    if(p.mode!=='compare'){h+='<span class="lbl">ดูเฉพาะช่องทาง:</span>'+Object.keys(CHN).filter(c=>c!==p.channel).map(c=>'<button type="button" class="btn" data-ch="'+c+'">'+esc(CHN[c])+'</button>').join('')}
+    h+='<button type="button" class="btn" data-copy="1">คัดลอกคำตอบ</button></div>'+sourceHtml(p);
+  }
+  card.innerHTML=h; card._pkg=p; card._cur=curFromPkg(p,q);
+  card.querySelectorAll('[data-ch]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const c=b.dataset.ch;addUser('ช่องทาง: '+(CHN[c]||c));ask(q,c)});
+  card.addEventListener('click',e=>{const c=e.target.closest('button.cite');if(c){select(card);highlight(c.dataset.c);return}if(!e.target.closest('button,summary,a'))select(card)});
+  const cp=card.querySelector('[data-copy]');
+  if(cp) cp.onclick=ev=>{ev.stopPropagation();copyText((card._summary||'')+'\nอ้างอิง: '+p.citations.map(c=>c.label).join('; '),cp)};
+  return card;
+}
+function addUser(t){const d=document.createElement('div');d.className='msg-user';d.textContent=t;thread.appendChild(d)}
+function ask(q,ch){
+  let p; try{p=C.answer(q,ch||null)}catch(e){p={status:'not_found',text:'ระบบขัดข้องขณะค้น ลองถามใหม่อีกครั้ง'}}
+  const card=renderAnswer(p,q); thread.appendChild(card); select(card);
+  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  card.scrollIntoView({behavior:rm?'auto':'smooth',block:'start'});
+  if(p.status==='ok') runSummary(card,false);
+}
+function submit(text){
+  const q=(text||$('q').value).trim(); if(!q) return;
+  $('empty').hidden=true; addUser(q); $('q').value=''; autosize(); ask(q,null);
+}
+function autosize(){const t=$('q');t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}
+$('form').addEventListener('submit',e=>{e.preventDefault();submit()});
+$('q').addEventListener('input',autosize);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}});
+$('examples').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(b) submit(b.dataset.q)});
+if(matchMedia('(max-width: 819px)').matches){$('graphPanel').open=false}
+$('graphPanel').addEventListener('toggle',()=>{if($('graphPanel').open&&net){net.redraw();net.fit({animation:false})}});
+initGraph();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(paintGraph,50));
+</script>

@@ -10,12 +10,15 @@ REQ = ('id', 'subject', 'relation', 'object', 'quote', 'unit_id', 'reviewed')
 def norm(s):
     s = unicodedata.normalize('NFC', s).translate(TD).replace('ํา', 'ำ')
     return re.sub(r'[\s​\xa0]+', '', s)
+def iter_unit_records(root=ROOT):
+    """ทุกระเบียนหน่วย: data/units.jsonl (ชุด v8 ไม่แก้) ตามด้วยหน่วยเสริม data/supplement/units_supplement.jsonl (ข้อความที่ผู้ใช้ส่งภายหลัง)"""
+    for rel in (('data', 'units.jsonl'), ('data', 'supplement', 'units_supplement.jsonl')):
+        p = os.path.join(root, *rel)
+        if not os.path.exists(p): continue
+        for l in open(p, encoding='utf-8'):
+            if l.strip(): yield json.loads(l)
 def load_units(root=ROOT):
-    U = {}
-    for l in open(os.path.join(root, 'data', 'units.jsonl'), encoding='utf-8'):
-        u = json.loads(l)
-        if u['level'] == 'L1': U[u['id']] = u
-    return U
+    return {u['id']: u for u in iter_unit_records(root) if u['level'] == 'L1'}
 def quote_ok(quote, text):
     pos = 0; t = norm(text)
     for seg in [x for x in quote.split('…') if x.strip()]:

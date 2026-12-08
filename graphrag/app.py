@@ -25,6 +25,13 @@ def api_ask():
     if not q: return jsonify(error='กรุณาพิมพ์คำถาม'), 400
     if len(q) > 500: return jsonify(error='คำถามยาวเกิน 500 ตัวอักษร'), 400
     return jsonify(graph().ask(q))
+@app.post('/api/answer')
+def api_answer():
+    j = request.get_json(silent=True) or {}; q = (j.get('question') or '').strip(); ch = j.get('channel') or None
+    if not q: return jsonify(error='กรุณาพิมพ์คำถาม'), 400
+    if len(q) > 500: return jsonify(error='คำถามยาวเกิน 500 ตัวอักษร'), 400
+    if ch not in (None, '57', '159', '234'): return jsonify(error='ช่องทางไม่ถูกต้อง'), 400
+    return jsonify(graph().answer(q, ch))
 @app.get('/api/entity/<path:name>')
 def api_entity(name):
     G = graph(); ids = G.by_entity.get(name, [])
